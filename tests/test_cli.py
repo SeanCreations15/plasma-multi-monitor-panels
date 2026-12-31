@@ -518,6 +518,10 @@ class DoctorTests(unittest.TestCase):
                     return_value=client.kbuildsycoca,
                 ),
                 patch(
+                    "panel_sync.cli.find_kscreen_doctor",
+                    return_value="/usr/bin/kscreen-doctor",
+                ),
+                patch(
                     "panel_sync.cli.PlasmaClient",
                     return_value=client,
                 ),
@@ -557,6 +561,10 @@ class DoctorTests(unittest.TestCase):
                         "kbuildsycoca6 missing"
                     ),
                 ),
+                patch(
+                    "panel_sync.cli.find_kscreen_doctor",
+                    side_effect=FileNotFoundError("kscreen-doctor missing"),
+                ),
                 redirect_stdout(output),
             ):
                 result = command_doctor(
@@ -568,7 +576,8 @@ class DoctorTests(unittest.TestCase):
         self.assertIn("Service check: user bus unavailable", text)
         self.assertIn("qdbus: missing", text)
         self.assertIn("kbuildsycoca: missing", text)
-        self.assertIn("Result: 2 problem(s) found", text)
+        self.assertIn("kscreen-doctor: missing", text)
+        self.assertIn("Result: 3 problem(s) found", text)
 
 
 if __name__ == "__main__":
