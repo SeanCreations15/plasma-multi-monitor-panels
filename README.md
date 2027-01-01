@@ -48,8 +48,9 @@ installs the program as the `panel-sync` command and creates and starts:
 ```
 
 When upgrading from the former `plasma-taskbar-sync` command, the installer
-removes the old executable and service and moves its saved state and backups to
-the new `panel-sync` state directory.
+removes an identified old executable and service and moves its saved state and backups to
+the new `panel-sync` state directory when that directory is absent. Unknown or
+custom legacy artifacts are left untouched.
 
 Check the installation:
 
@@ -136,7 +137,15 @@ git pull --ff-only
 ```
 
 The installer replaces the executable and service unit, restarts the service,
-and preserves saved synchronization state.
+and preserves saved synchronization state. It refuses to overwrite another
+Panel Sync provider (including KDE Dusk), mixed or unrecognized command/service
+files, or custom systemd overrides. This also applies to `--no-start`.
+
+To switch between KDE Dusk and the standalone project, first update the repository
+that owns the installed command/service, then run its updated uninstall script.
+Install the desired provider only after that succeeds. Keep the existing state
+and recovery backups. Do not use older uninstall scripts: they could delete the
+shared state directory, including the other provider's recovery data.
 
 ## Troubleshooting
 
@@ -157,9 +166,11 @@ Run from the cloned repository:
 ./uninstall.sh
 ```
 
-This stops and disables the service and removes the installed executable,
-service unit, process lock, and saved synchronization state. Existing Plasma
-panels are not changed.
+This stops and disables the service and removes the installed executable
+and service unit only when they are recognized as belonging to this project.
+It refuses to remove a foreign or unrecognized installation. The entire saved
+state and backup directories (including legacy state and the process lock) are
+retained; existing Plasma panels are not changed.
 
 ## License
 

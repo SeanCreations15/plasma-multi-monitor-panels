@@ -1,3 +1,4 @@
+# panel-sync-provider: plasma-multi-monitor-panels
 [Unit]
 Description=Keep KDE Plasma panels synchronized across displays
 PartOf=graphical-session.target
